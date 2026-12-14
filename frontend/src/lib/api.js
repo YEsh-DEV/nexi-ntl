@@ -92,7 +92,7 @@ function getOfflineFallbackQuery(query, language) {
           : 'According to Section 4.2 of the SRM AP Academic Ordinances, a minimum of 75% aggregate attendance is mandatory for end-semester examinations. Condonation up to 10% (between 65% and 74%) may be granted strictly on valid medical grounds approved by the Dean.',
       confidence: 0.984,
       confidence_pct: 98.4,
-      knowledge_version: 'v2024.active',
+      knowledge_version: 'v2024.active-fallback',
       citations: [
         {
           chunk_id: 'acad_reg_2024_sec4',
@@ -124,7 +124,7 @@ function getOfflineFallbackQuery(query, language) {
           : 'The standard hostel entry curfew is strictly 9:00 PM for all undergraduate resident students. Biometric punch-in after 9:00 PM requires prior written approval from the Chief Warden.',
       confidence: 0.962,
       confidence_pct: 96.2,
-      knowledge_version: 'v2024.active',
+      knowledge_version: 'v2024.active-fallback',
       citations: [
         {
           chunk_id: 'hostel_rules_2024_cl8',
@@ -149,7 +149,7 @@ function getOfflineFallbackQuery(query, language) {
         : 'Based on SRM University-AP University Ordinances, policies are applied according to the academic and student handbook regulations approved by the Academic Council.',
     confidence: 0.925,
     confidence_pct: 92.5,
-    knowledge_version: 'v2024.active',
+    knowledge_version: 'v2024.active-fallback',
     citations: [
       {
         chunk_id: 'general_ordinance_2024',

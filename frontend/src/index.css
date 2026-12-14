@@ -1,29 +1,76 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *));
+
 :root {
-  --color-cream: #ffffff;
-  --color-ink: #111111;
-  --color-soft: #59594f;
-  --color-dim: #8f8a80;
-  --color-rule: #e9e9e6;
-  --color-pencil: #b8b8b3;
-  --color-electric: #FFE500; /* BRIGHT ELECTRIC YELLOW */
-  --color-electric-hover: #F2D800;
-  --color-electric-text: #000000;
-  --color-card-wash: #f8f8f6;
-  --font-display: 'Work Sans', system-ui, -apple-system, sans-serif;
-  --font-brush: 'Caveat', cursive;
+  color-scheme: light;
+  --v-pink: #F0A4CC;
+  --v-pink-deep: #d693b7;
+  --v-olive: #A8BC75;
+  --v-olive-deep: #96a86a;
+  --v-blue: #95BAE8;
+  --v-blue-deep: #86a6cf;
+  --v-yellow: #F1D369;
+  --v-yellow-deep: #d6bc60;
+
+  --v-canvas: #F8F6F1;
+  --v-paper: #FFFFFF;
+  --v-beige: #EEE9E1;
+  --v-ink: #26282d;
+  --v-on-ink: #F8F6F1;
+  --v-on-accent: #14171B;
+  --v-text: #26282d;
+  --v-text-2: #525059;
+  --v-brand: #845c73;
+  --v-border: rgba(38, 40, 45, 0.12);
+  --v-border-strong: rgba(38, 40, 45, 0.24);
+  --v-glass: rgba(255, 255, 255, 0.72);
+  --v-glass-strong: rgba(255, 255, 255, 0.88);
+  --v-shadow-soft: 0 8px 30px rgba(38, 40, 45, 0.05);
+  --v-shadow-hover: 0 18px 44px rgba(38, 40, 45, 0.09);
+
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-text: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --ease-liquid: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-mode='dark'],
+.dark {
+  color-scheme: dark;
+  --v-canvas: #15171A;
+  --v-paper: #20242A;
+  --v-beige: #292F37;
+  --v-ink: #f3f4f4;
+  --v-on-ink: #15171A;
+  --v-on-accent: #14171B;
+  --v-text: #f3f4f4;
+  --v-text-2: #bdc1c5;
+  --v-brand: #F0A4CC;
+  --v-border: rgba(243, 244, 244, 0.12);
+  --v-border-strong: rgba(243, 244, 244, 0.24);
+  --v-glass: rgba(32, 36, 42, 0.74);
+  --v-glass-strong: rgba(32, 36, 42, 0.90);
+  --v-shadow-soft: 0 10px 32px rgba(0, 0, 0, 0.28);
+  --v-shadow-hover: 0 20px 50px rgba(0, 0, 0, 0.42);
 }
 
 @layer base {
+  html {
+    background-color: var(--v-canvas);
+    color: var(--v-text);
+    font-family: var(--font-text);
+  }
+
   body {
-    font-family: var(--font-display);
-    background-color: var(--color-cream);
-    color: var(--color-ink);
     margin: 0;
     padding: 0;
+    background-color: var(--v-canvas);
+    color: var(--v-text);
+    font-family: var(--font-text);
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
   }
 }
 
@@ -31,170 +78,159 @@
   font-family: var(--font-display);
 }
 
-.font-hand {
-  font-family: var(--font-brush);
+.font-text {
+  font-family: var(--font-text);
 }
 
 .font-mono-code {
   font-family: var(--font-mono);
 }
 
-/* Altnota Signature Poster Typography - Responsive Fluid Clamping */
-.poster {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.35rem, 8vw, 6.5rem);
-  line-height: 1.0;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
-  color: var(--color-ink);
-  overflow-wrap: break-word;
+/* Liquid surface utilities matching 000h / PromptBond palette */
+.liquid-surface {
+  background-color: var(--v-glass);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--v-border);
+  box-shadow: var(--v-shadow-soft);
+  transition:
+    background-color 0.28s var(--ease-liquid),
+    border-color 0.28s var(--ease-liquid),
+    box-shadow 0.28s var(--ease-liquid),
+    transform 0.28s var(--ease-liquid);
 }
 
-.poster-md {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(1.85rem, 4.8vw, 3.8rem);
-  line-height: 1.08;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-  color: var(--color-ink);
-  overflow-wrap: break-word;
+.liquid-surface:hover {
+  background-color: var(--v-glass-strong);
+  border-color: var(--v-border-strong);
+  box-shadow: var(--v-shadow-hover);
 }
 
-.statement-thin {
-  font-family: var(--font-display);
-  font-weight: 350;
-  font-size: clamp(1.85rem, 4.5vw, 4rem);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  color: var(--color-ink);
-  overflow-wrap: break-word;
+.liquid-card {
+  background-color: var(--v-paper);
+  border: 1px solid var(--v-border);
+  box-shadow: var(--v-shadow-soft);
+  transition:
+    border-color 0.28s var(--ease-liquid),
+    box-shadow 0.28s var(--ease-liquid),
+    transform 0.28s var(--ease-liquid);
 }
 
-/* Handwritten Circle Annotation */
-.circled {
-  display: inline-block;
-  position: relative;
+.liquid-card:hover {
+  border-color: var(--v-border-strong);
+  box-shadow: var(--v-shadow-hover);
+  transform: translateY(-2px);
 }
 
-.circled > svg {
+/* 000h Organic Lobed View Transition Reveal */
+:root[data-theme-reveal]::view-transition {
   pointer-events: none;
-  width: calc(100% + 1.2em);
-  height: calc(100% + 0.72em);
-  position: absolute;
-  inset: -0.36em -0.6em;
-  overflow: visible;
-  color: var(--color-electric);
 }
 
-.circled > svg path {
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 4px;
-  stroke-linecap: round;
-  stroke-dasharray: 600;
-  stroke-dashoffset: 600px;
-  animation: 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.6s forwards ann-draw;
+:root[data-theme-reveal]::view-transition-image-pair(root) {
+  isolation: isolate;
 }
 
-/* Handwritten Underline Annotation */
-.hd-u {
-  display: inline-block;
-  position: relative;
+:root[data-theme-reveal]::view-transition-old(root),
+:root[data-theme-reveal]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  opacity: 1;
 }
 
-.hd-u > svg {
-  pointer-events: none;
-  width: 100%;
-  height: 0.2em;
-  position: absolute;
-  bottom: -0.1em;
-  left: 0;
-  color: var(--color-electric);
+:root[data-theme-reveal]::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
 }
 
-.hd-u > svg path {
-  stroke: currentColor;
-  stroke-width: 4.5px;
-  stroke-linecap: round;
-  fill: none;
-  stroke-dasharray: 220;
-  stroke-dashoffset: 220px;
-  animation: 0.6s cubic-bezier(0.4, 0, 0.2, 1) 1.2s forwards ann-draw;
+:root[data-theme-reveal]::view-transition-new(root) {
+  animation: v-theme-retain 8s linear;
+  clip-path: var(--v-theme-clip);
+  z-index: 2;
 }
 
-@keyframes ann-draw {
+@keyframes v-theme-retain {
+  from {
+    opacity: 1;
+  }
   to {
-    stroke-dashoffset: 0;
+    opacity: 1;
   }
 }
 
-/* Drawn Ink Line Dividers */
-.inkline {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
+/* Blinking eyes animation shared across CursorOrganisms */
+@keyframes org-blink {
+  0%,
+  46%,
+  50%,
+  100% {
+    --org-lid: 0;
+  }
+  48% {
+    --org-lid: 1;
+  }
+}
+
+.org-eyes {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  gap: 5px;
+  translate: -50% -50%;
   pointer-events: none;
+  will-change: transform;
 }
 
-.inkline svg {
-  width: 100%;
+.org-eyes i {
   display: block;
-  overflow: visible;
+  width: 3px;
+  height: 6px;
+  border-radius: 999px;
+  background: #1d1a22;
+  transform: scaleY(calc(1 - var(--org-lid, 0)));
+  animation: org-blink 5.4s infinite;
 }
 
-.inkline path {
-  fill: none;
-  stroke: var(--color-electric);
-  stroke-width: 4px;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.org-eyes[data-small='true'] {
+  gap: 3.5px;
 }
 
-/* Altnota Link Underline Style */
-.u-ink {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1.5px;
-  text-decoration-color: var(--color-rule);
-  transition: text-decoration-color 0.2s ease, color 0.2s ease;
+.org-eyes[data-small='true'] i {
+  width: 2.5px;
+  height: 4.5px;
 }
 
-.u-ink:hover {
-  text-decoration-color: var(--color-ink);
+/* Marquee keyframes */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+  }
 }
 
-.u-electric {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 2px;
-  text-decoration-color: var(--color-electric);
-  transition: opacity 0.2s ease;
+@keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+  }
 }
 
-.u-electric:hover {
-  opacity: 0.85;
+.animate-marquee {
+  animation: marquee var(--duration, 36s) linear infinite;
 }
 
-/* Utility borders and colors */
-.border-rule {
-  border-color: var(--color-rule);
+.animate-marquee-vertical {
+  animation: marquee-vertical var(--duration, 36s) linear infinite;
 }
 
-.bg-electric {
-  background-color: var(--color-electric);
-  color: var(--color-electric-text);
-}
-
-.text-electric {
-  color: var(--color-electric);
-}
-
-.text-soft {
-  color: var(--color-soft);
-}
-
-.text-dim {
-  color: var(--color-dim);
+@media (prefers-reduced-motion: reduce) {
+  .org-eyes i,
+  .animate-marquee,
+  .animate-marquee-vertical {
+    animation: none !important;
+  }
 }
