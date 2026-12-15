@@ -1807,27 +1807,33 @@ function PromptBondImpl({ moving, quiet }) {
       setCustomStory(placeholder);
     }
 
-    // Collect live backend answer in parallel while the ~1.2s liquid animations run
-    queryKnowledge(trimmed, 'en')
-      .then((ragRes) => {
-        if (queryRunId.current !== activeRunId) return;
-        if (chosen < 0) {
-          const resolved = buildCustomStoryFromQuery(trimmed, ragRes);
-          storyMap.current.set(trimmed, resolved);
-          setCustomStory(resolved);
-        } else if (ragRes?.answer && !ragRes.knowledge_version?.includes('fallback')) {
-          const resolved = { ...buildCustomStoryFromQuery(trimmed, ragRes), ...stories[chosen], reply: splitReplyIntoLines(ragRes.answer) };
-          storyMap.current.set(trimmed, resolved);
-          setCustomStory(resolved);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (queryRunId.current === activeRunId) {
-          pendingQuery.current = { id: activeRunId, done: true };
-          setBackendReady(true);
-        }
-      });
+    const hasExplicitBackend = Boolean((import.meta.env.VITE_BACKEND_URL || '').trim());
+    if (chosen >= 0 && !hasExplicitBackend) {
+      pendingQuery.current = { id: activeRunId, done: true };
+      setBackendReady(true);
+    } else {
+      // Collect live backend answer in parallel while the ~1.2s liquid animations run
+      queryKnowledge(trimmed, 'en')
+        .then((ragRes) => {
+          if (queryRunId.current !== activeRunId) return;
+          if (chosen < 0) {
+            const resolved = buildCustomStoryFromQuery(trimmed, ragRes);
+            storyMap.current.set(trimmed, resolved);
+            setCustomStory(resolved);
+          } else if (ragRes?.answer && !ragRes.knowledge_version?.includes('fallback')) {
+            const resolved = { ...buildCustomStoryFromQuery(trimmed, ragRes), ...stories[chosen], reply: splitReplyIntoLines(ragRes.answer) };
+            storyMap.current.set(trimmed, resolved);
+            setCustomStory(resolved);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (queryRunId.current === activeRunId) {
+            pendingQuery.current = { id: activeRunId, done: true };
+            setBackendReady(true);
+          }
+        });
+    }
 
     if (b === 0) {
       if (chosen >= 0) setRun(chosen);
@@ -2210,7 +2216,7 @@ function PromptBondImpl({ moving, quiet }) {
             aria-label="Ask SRM University-AP policy"
             value={prompt}
             maxLength={80}
-            placeholder={beat === 0 ? 'Ask SRM-AP policy…' : beat === LAST ? 'Next question…' : undefined}
+            placeholder={beat === 0 ? 'Ask SRM-AP…' : beat === LAST ? 'Next question…' : undefined}
             readOnly={!composing}
             onChange={(e) => {
               typed.current = e.target.value.length > 0;

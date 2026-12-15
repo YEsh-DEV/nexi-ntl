@@ -8,6 +8,8 @@ export function AnimatedBeam({
   fromRef,
   toRef,
   curvature = 0,
+  edgeToEdge = false,
+  refreshSignal = 0,
   reverse = false,
   duration = 4.5,
   delay = 0,
@@ -38,25 +40,44 @@ export function AnimatedBeam({
 
       setSvgSize({ width: cRect.width, height: cRect.height });
 
-      const sx = aRect.left - cRect.left + aRect.width / 2 + startXOffset;
+      const sx =
+        (edgeToEdge ? aRect.right - cRect.left : aRect.left - cRect.left + aRect.width / 2) +
+        startXOffset;
       const sy = aRect.top - cRect.top + aRect.height / 2 + startYOffset;
-      const ex = bRect.left - cRect.left + bRect.width / 2 + endXOffset;
+      const ex =
+        (edgeToEdge ? bRect.left - cRect.left : bRect.left - cRect.left + bRect.width / 2) +
+        endXOffset;
       const ey = bRect.top - cRect.top + bRect.height / 2 + endYOffset;
       const cx = (sx + ex) / 2;
-      const cy = sy - curvature;
+      const cy = (sy + ey) / 2 - curvature;
 
       setPathD(`M ${sx},${sy} Q ${cx},${cy} ${ex},${ey}`);
     };
 
     const observer = new ResizeObserver(update);
     if (containerRef?.current) observer.observe(containerRef.current);
+    if (fromRef?.current) observer.observe(fromRef.current);
+    if (toRef?.current) observer.observe(toRef.current);
     update();
+    const raf = requestAnimationFrame(update);
     window.addEventListener('resize', update, { passive: true });
     return () => {
+      cancelAnimationFrame(raf);
       observer.disconnect();
       window.removeEventListener('resize', update);
     };
-  }, [containerRef, fromRef, toRef, curvature, startXOffset, startYOffset, endXOffset, endYOffset]);
+  }, [
+    containerRef,
+    fromRef,
+    toRef,
+    curvature,
+    edgeToEdge,
+    refreshSignal,
+    startXOffset,
+    startYOffset,
+    endXOffset,
+    endYOffset,
+  ]);
 
   return (
     <svg

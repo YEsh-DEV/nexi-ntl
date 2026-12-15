@@ -80,9 +80,8 @@ const bounded = (value, min, max, fallback) =>
 const graphemes = (text) =>
   Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text), (s) => s.segment);
 
-function proximityWeight(distance, radius, from, to) {
-  const p = 1 - bounded(distance / bounded(radius, 1, 1000, 120), 0, 1, 1);
-  return from + (to - from) * p * p * (3 - 2 * p);
+function proximityProgress(distance, radius) {
+  return 1 - bounded(distance / bounded(radius, 1, 1000, 120), 0, 1, 1);
 }
 
 export function VariableProximity({
@@ -91,6 +90,7 @@ export function VariableProximity({
   radius = 150,
   fromWeight = 350,
   toWeight = 800,
+  highlight = true,
   className,
 }) {
   const host = React.useRef(null);
@@ -108,9 +108,16 @@ export function VariableProximity({
         point.current && running
           ? Math.hypot(point.current.x - r.x - r.width / 2, point.current.y - r.y - r.height / 2)
           : Infinity;
-      letter.style.fontVariationSettings = `"wght" ${proximityWeight(distance, radius, from, to)}, "wdth" 100`;
+      const p = proximityProgress(distance, radius);
+      const smooth = p * p * (3 - 2 * p);
+      const w = from + (to - from) * smooth;
+      letter.style.fontVariationSettings = `"wght" ${w.toFixed(0)}, "wdth" 100`;
+      if (highlight) {
+        letter.style.setProperty('--prox', smooth.toFixed(3));
+        letter.style.transform = smooth > 0.01 ? `scale(${(1 + smooth * 0.08).toFixed(3)}) translateY(${(-smooth * 1.5).toFixed(2)}px)` : '';
+      }
     });
-  }, [running, radius, from, to]);
+  }, [running, radius, from, to, highlight]);
 
   React.useEffect(() => {
     paint();

@@ -149,9 +149,27 @@ function themeRevealPath(progress, origin, width, height, phase = 0) {
   return `${path}Z`;
 }
 
+export function setThemeOriginFromElement(el) {
+  if (!el || typeof el.getBoundingClientRect !== 'function') return;
+  const r = el.getBoundingClientRect();
+  pendingOrigin = {
+    origin: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
+    time: performance.now(),
+  };
+}
+
+let activeThemeCleanup = null;
+
 export function applyTheme(mode, quiet = false) {
   const root = document.documentElement;
-  if (root.dataset.mode === mode) return;
+  if (root.dataset.mode === mode && !activeThemeCleanup) return;
+
+  // Finish any in-flight ViewTransition immediately so rapid toggling never gets stuck
+  if (activeThemeCleanup) {
+    activeThemeCleanup();
+    activeThemeCleanup = null;
+  }
+
   const set = () => {
     root.dataset.mode = mode;
     root.classList.toggle('dark', mode === 'dark');
@@ -180,23 +198,43 @@ export function applyTheme(mode, quiet = false) {
   root.style.setProperty('--v-theme-clip', `path("${themeRevealPath(0, origin, w, h, phase)}")`);
 
   let rafId = 0;
+  let cleaned = false;
+  let view = null;
+
   const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
     if (rafId) cancelAnimationFrame(rafId);
+    try {
+      view?.skipTransition?.();
+    } catch {
+      // Ignore already-finished transition errors
+    }
     root.removeAttribute('data-theme-reveal');
     root.style.removeProperty('--v-theme-clip');
+    if (activeThemeCleanup === cleanup) {
+      activeThemeCleanup = null;
+    }
   };
+  activeThemeCleanup = cleanup;
 
   try {
-    const view = document.startViewTransition(set);
+    view = document.startViewTransition(set);
     view.ready
       .then(() => {
+        if (cleaned) return;
         const start = performance.now();
-        const dur = 950;
+        const dur = 620;
         const step = (now) => {
+          if (cleaned) return;
           const t = Math.min(1, (now - start) / dur);
           const eased = 1 - Math.pow(1 - t, 3);
           root.style.setProperty('--v-theme-clip', `path("${themeRevealPath(eased, origin, w, h, phase)}")`);
-          if (t < 1) rafId = requestAnimationFrame(step);
+          if (t < 1) {
+            rafId = requestAnimationFrame(step);
+          } else {
+            cleanup();
+          }
         };
         rafId = requestAnimationFrame(step);
       })

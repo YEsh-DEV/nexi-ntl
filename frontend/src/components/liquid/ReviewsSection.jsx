@@ -1,185 +1,232 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CheckCircle2, ShieldCheck } from 'lucide-react';
-import { CursorOrganisms } from './CursorOrganisms';
 import { Marquee } from './Marquee';
 import { VariableProximity } from '../prompt-bond/text';
 import { cn } from '../prompt-bond/controls';
 
-const CREATURES = [
-  { tone: 0, radius: 26, x: 0.06, y: 0.28, follow: 0.5, orbit: 44, speed: 1.0, phase: 0.0, eyes: false },
-  { tone: 2, radius: 24, x: 0.94, y: 0.30, follow: 0.5, orbit: 44, speed: 0.95, phase: 2.2, eyes: false },
-  { tone: 0, radius: 20, x: 0.07, y: 0.72, follow: 0.45, orbit: 40, speed: 1.1, phase: 4.4, eyes: false },
-  { tone: 2, radius: 22, x: 0.93, y: 0.68, follow: 0.45, orbit: 42, speed: 1.05, phase: 1.6, eyes: false },
-];
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const TONE_CLASS = {
-  0: 'bg-[var(--v-pink)] text-[var(--v-on-accent)]',   // pink
-  1: 'bg-[var(--v-blue)] text-[var(--v-on-accent)]',   // blue
-  2: 'bg-[var(--v-olive)] text-[var(--v-on-accent)]',  // olive
-  3: 'bg-[var(--v-yellow)] text-[var(--v-on-accent)]', // yellow
+  0: 'bg-[var(--v-pink)] text-[var(--v-on-accent)]',
+  1: 'bg-[var(--v-blue)] text-[var(--v-on-accent)]',
+  2: 'bg-[var(--v-olive)] text-[var(--v-on-accent)]',
+  3: 'bg-[var(--v-yellow)] text-[var(--v-on-accent)]',
 };
 
 const REVIEWS = [
   {
     id: 1,
     name: 'Rohan Sharma',
+    initials: 'RS',
     dept: 'CSE III Year',
     tone: 0,
     badge: 'Sec 4.2 Attendance',
-    quote: 'NEXi gave me the exact attendance condonation section from the 2024 academic ordinances in under two seconds — no waiting at the student affairs desk.',
+    quote:
+      'NEXi gave me the exact attendance condonation section from the 2024 academic ordinances in under two seconds — no waiting at the student affairs desk.',
   },
   {
     id: 2,
     name: 'Pooja Reddy',
+    initials: 'PR',
     dept: 'ECE II Year',
     tone: 1,
     badge: 'Hostel Clause 8.1',
-    quote: 'మా అమ్మగారు హాస్టల్ ఫీజు మరియు కర్ఫ్యూ సమయాల గురించి తెలుగులో మాట్లాడారు. నెక్సీ స్పష్టమైన తెలుగులో వివరించింది.',
+    quote:
+      'మా అమ్మగారు హాస్టల్ ఫీజు మరియు కర్ఫ్యూ సమయాల గురించి తెలుగులో మాట్లాడారు. నెక్సీ స్పష్టమైన తెలుగులో వివరించింది.',
   },
   {
     id: 3,
     name: 'Aditya Verma',
+    initials: 'AV',
     dept: 'MBA I Year',
     tone: 2,
     badge: 'CoE Exam Hall',
-    quote: 'Zero hallucination is what sets NEXi apart. It quoted the Directorate of Research guidelines word-for-word rather than guessing.',
+    quote:
+      'Zero hallucination is what sets NEXi apart. It quoted the Controller of Examinations guidelines word-for-word rather than guessing.',
   },
   {
     id: 4,
     name: 'Siva Karthik',
+    initials: 'SK',
     dept: 'M.Tech AI Scholar',
     tone: 3,
     badge: 'R&D Seed Grant',
-    quote: 'The seed grant application process was explained with the exact IRIS portal steps and faculty mentor requirements.',
+    quote:
+      'The seed grant application process was explained with the exact IRIS portal steps and faculty mentor endorsement norms.',
   },
   {
     id: 5,
     name: 'Meera Thomas',
+    initials: 'MT',
     dept: 'Mech IV Year',
     tone: 0,
     badge: 'Library Hours',
-    quote: 'During end-sems, I could check library timings and exam hall rules instantly in Hindi. Dialect-aware and crystal clear.',
+    quote:
+      'During end-sems, I could check reading hall timings and ID rules instantly in Hindi. Conversational, calm, and always cited.',
   },
   {
     id: 6,
     name: 'Aanya Nair',
+    initials: 'AN',
     dept: 'Biotech II Year',
     tone: 1,
     badge: 'Medical Condonation',
-    quote: 'My medical condonation query was resolved with the precise Dean approval clause and the three-working-day proof window.',
+    quote:
+      'My medical condonation question returned the exact Dean approval threshold and the three-working-day submission window.',
   },
 ];
 
-const MONOGRAMS = {
-  'Rohan Sharma': 'RS',
-  'Pooja Reddy': 'PR',
-  'Aditya Verma': 'AV',
-  'Siva Karthik': 'SK',
-  'Meera Thomas': 'MT',
-  'Aanya Nair': 'AN',
-};
-
-export function ReviewsSection() {
+function ReviewCard({ review }) {
   return (
-    <section id="reviews" className="scroll-mt-20 py-12 sm:py-28 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto bg-[var(--v-canvas)]">
-      {/* Subtle corner cursor organisms framing the header */}
-      <div className="pointer-events-none absolute inset-0 z-0">
-        <CursorOrganisms
-          followStrength={0.75}
-          contour={0.45}
-          creatures={CREATURES}
-          className="inset-0"
-        />
+    <article className="group liquid-card w-[320px] sm:w-[350px] shrink-0 p-6 rounded-[22px] flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:border-[var(--v-pink)]/60">
+      <div>
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold text-[var(--v-ink)] bg-[var(--v-beige)] px-2.5 py-1 rounded-full uppercase tracking-wider transition-colors group-hover:bg-[var(--v-pink)]/25">
+            <ShieldCheck className="w-3 h-3 text-[var(--v-blue-deep)] shrink-0" />
+            {review.badge}
+          </span>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--v-text-2)]">
+            Verified
+          </span>
+        </div>
+
+        <p className="text-[var(--v-text)] text-sm leading-relaxed mb-6">
+          “{review.quote}”
+        </p>
       </div>
 
-      <div className="relative z-10 max-w-5xl mx-auto">
-        <div className="mb-10">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--v-text-2)] mb-3">
-            Peer Verification &bull; SRM University-AP
-          </p>
-          <VariableProximity
-            text="Trusted across campus departments."
-            radius={160}
-            fromWeight={400}
-            toWeight={850}
-            className="font-display text-[var(--v-text)] text-4xl sm:text-5xl lg:text-6xl leading-tight mb-4"
-          />
-          <p className="text-sm sm:text-base text-[var(--v-text-2)] max-w-xl leading-relaxed">
-            Verified student peers across CSE, ECE, MBA, M.Tech AI, Mechanical, and Biotech departments confirm NEXi&rsquo;s grounded, multilingual policy responses.
+      <div className="pt-4 border-t border-[var(--v-border)] flex items-center gap-3">
+        <div
+          className={cn(
+            'h-9 w-9 rounded-full shrink-0 flex items-center justify-center font-mono font-bold text-xs transition-transform duration-300 group-hover:scale-110',
+            TONE_CLASS[review.tone]
+          )}
+        >
+          {review.initials}
+        </div>
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="font-display font-semibold text-[var(--v-ink)] text-sm truncate">
+              {review.name}
+            </span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--v-blue-deep)] shrink-0" />
+          </div>
+          <div className="text-[11px] text-[var(--v-text-2)] font-mono truncate">
+            {review.dept}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function ReviewsSection() {
+  const sectionRef = useRef(null);
+  const firstRow = REVIEWS.slice(0, 3);
+  const secondRow = REVIEWS.slice(3, 6);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      gsap.from('.reviews-header', {
+        y: 26,
+        opacity: 0,
+        duration: 0.7,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 82%',
+          once: true,
+        },
+      });
+
+      gsap.from('.reviews-row-one', {
+        x: -28,
+        opacity: 0,
+        duration: 0.75,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: '.reviews-marquee-wrap',
+          start: 'top 85%',
+          once: true,
+        },
+      });
+
+      gsap.from('.reviews-row-two', {
+        x: 28,
+        opacity: 0,
+        duration: 0.75,
+        delay: 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: '.reviews-marquee-wrap',
+          start: 'top 85%',
+          once: true,
+        },
+      });
+    },
+    { scope: sectionRef }
+  );
+
+  return (
+    <section
+      id="reviews"
+      ref={sectionRef}
+      className="relative z-10 scroll-mt-20 pt-16 sm:pt-24 pb-28 sm:pb-36 overflow-hidden"
+    >
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="reviews-header mb-12 max-w-2xl">
+          <h2 className="font-display font-bold text-3xl sm:text-5xl text-[var(--v-ink)] tracking-tight leading-[1.08] mb-4 text-left">
+            <VariableProximity
+              text="Trusted across campus departments."
+              radius={200}
+              fromWeight={560}
+              toWeight={800}
+              className="block text-left"
+            />
+          </h2>
+          <p className="text-base text-[var(--v-text-2)] leading-relaxed">
+            Students and research scholars across CSE, ECE, MBA, and M.Tech AI rely on NEXi for
+            instant, clause-accurate policy answers.
           </p>
         </div>
 
-        {/* Dual-row infinite smooth marquee */}
-        <div className="relative mb-16 overflow-hidden">
-          <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-b from-[var(--v-canvas)] via-transparent to-[var(--v-canvas)] pointer-events-none" />
-          <div className="absolute inset-x-0 bottom-0 h-2 bg-gradient-to-t from-[var(--v-canvas)] via-transparent to-[var(--v-canvas)] pointer-events-none" />
+        {/* Dual-row opposite Marquee cards faded cleanly via mask so ocean tint stays seamless */}
+        <div
+          className="reviews-marquee-wrap relative overflow-hidden"
+          style={{
+            WebkitMaskImage:
+              'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)',
+            maskImage:
+              'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)',
+          }}
+        >
 
-          <Marquee pauseOnHover className="pb-4">
-            {REVIEWS.map((r) => (
-              <span key={r.id} className="whitespace-nowrap px-4 py-1.5 rounded-full border border-[var(--v-border)] bg-[var(--v-paper)] text-[var(--v-text-2)] text-xs font-display">
-                {r.name} &middot; {r.dept}
-              </span>
-            ))}
-          </Marquee>
-          <Marquee pauseOnHover reverse={true} className="pb-4">
-            {REVIEWS.map((r) => (
-              <span key={r.id} className="whitespace-nowrap px-4 py-1.5 rounded-full border border-[var(--v-border)] bg-[var(--v-paper)] text-[var(--v-text-2)] text-xs font-display">
-                Verified &bull; {r.badge}
-              </span>
-            ))}
-          </Marquee>
-        </div>
-
-        {/* Review cards grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {REVIEWS.map((r) => (
-            <div
-              key={r.id}
-              className="liquid-card p-6 sm:p-8 rounded-[20px] flex flex-col hover:border-[var(--v-border-strong)] transition-all"
-            >
-              <div className="flex items-center justify-between mb-5">
-                <div
-                  className={cn(
-                    'flex items-center justify-center w-9 h-9 rounded-full shrink-0 font-mono font-bold text-[11px]',
-                    TONE_CLASS[r.tone]
-                  )}
-                >
-                  {MONOGRAMS[r.name]}
-                </div>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--v-text-2)] bg-[var(--v-beige)]/60 px-2 py-0.5 rounded-full">
-                  Verified
-                </span>
-              </div>
-
-              <p className="text-[var(--v-text)] font-display text-sm sm:text-base leading-relaxed italic mb-6">
-                "{r.quote}"
-              </p>
-
-              <div className="pt-4 border-t border-[var(--v-border)] flex items-center space-x-3">
-                <div className={cn('h-8 w-8 rounded-full shrink-0 flex items-center justify-center font-mono font-bold text-[11px]', TONE_CLASS[r.tone])}>
-                  {MONOGRAMS[r.name]}
-                </div>
-                <div className="overflow-hidden">
-                  <div className="flex items-center space-x-1.5">
-                    <span className="font-display font-semibold text-[var(--v-text)] text-sm truncate">
-                      {r.name}
-                    </span>
-                    <CheckCircle2 className="w-3 h-3 text-[var(--v-blue)] shrink-0" />
-                  </div>
-                  <div className="text-[10px] text-[var(--v-text-2)] font-mono truncate">{r.dept}</div>
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <ShieldCheck className="w-3 h-3 text-[var(--v-blue)] shrink-0" />
-                <span className="ml-1.5 text-[10px] font-mono font-semibold text-[var(--v-text-2)] uppercase tracking-[0.12em]">
-                  {r.badge}
-                </span>
-              </div>
-            </div>
-          ))}
+          <div className="reviews-row-one">
+            <Marquee pauseOnHover className="py-2 [--duration:42s]">
+              {firstRow.map((r) => (
+                <ReviewCard key={r.id} review={r} />
+              ))}
+            </Marquee>
+          </div>
+          <div className="reviews-row-two">
+            <Marquee pauseOnHover reverse className="py-2 mt-2 [--duration:46s]">
+              {secondRow.map((r) => (
+                <ReviewCard key={r.id} review={r} />
+              ))}
+            </Marquee>
+          </div>
         </div>
       </div>
     </section>
   );
 }
+
+export default ReviewsSection;

@@ -3,28 +3,24 @@ import { Membrane } from '../prompt-bond/Membrane';
 import { cn, useMotionVisibility } from '../prompt-bond/controls';
 
 /**
- * Interactive liquid WebGL organisms (pink #F0A4CC, blue #95BAE8, olive #A8BC75, yellow #F1D369)
- * with cursor-following magnetic attraction, velocity stretch, smooth metaball merging, and
- * pointer-tracking blinking eyes.
+ * Calm, living WebGL organisms (pink #F0A4CC, blue #95BAE8, olive #A8BC75, yellow #F1D369).
+ * Creatures drift organically around balanced home zones, lean subtly toward the cursor
+ * only when it approaches them, and track the pointer smoothly with blinking eyes.
  */
 const DEFAULT_CREATURES = [
-  // Primary pink & blue lead creatures
-  { tone: 0, radius: 44, x: 0.14, y: 0.30, follow: 0.58, orbit: 72, speed: 1.0, phase: 0.2, eyes: true },
-  { tone: 2, radius: 48, x: 0.86, y: 0.34, follow: 0.54, orbit: 82, speed: 0.92, phase: 2.1, eyes: true },
-  { tone: 0, radius: 32, x: 0.24, y: 0.76, follow: 0.72, orbit: 60, speed: 1.15, phase: 4.0, eyes: true, smallEyes: true },
-  { tone: 2, radius: 34, x: 0.78, y: 0.74, follow: 0.68, orbit: 64, speed: 1.1, phase: 1.4, eyes: true, smallEyes: true },
-  // Soft accent droplets that bridge into the primary creatures
-  { tone: 0, radius: 22, x: 0.42, y: 0.18, follow: 0.85, orbit: 46, speed: 1.32, phase: 3.3, eyes: false },
-  { tone: 2, radius: 24, x: 0.62, y: 0.82, follow: 0.82, orbit: 50, speed: 1.25, phase: 5.1, eyes: false },
-  { tone: 1, radius: 19, x: 0.08, y: 0.62, follow: 0.35, orbit: 90, speed: 0.8, phase: 0.9, eyes: false },
-  { tone: 3, radius: 18, x: 0.91, y: 0.64, follow: 0.35, orbit: 95, speed: 0.85, phase: 2.7, eyes: false },
+  { tone: 0, radius: 44, x: 0.14, y: 0.30, lean: 24, drift: 26, speed: 0.65, phase: 0.2, eyes: true },
+  { tone: 2, radius: 48, x: 0.86, y: 0.34, lean: 24, drift: 28, speed: 0.60, phase: 2.3, eyes: true },
+  { tone: 0, radius: 30, x: 0.20, y: 0.74, lean: 20, drift: 22, speed: 0.78, phase: 4.0, eyes: true, smallEyes: true },
+  { tone: 2, radius: 32, x: 0.80, y: 0.74, lean: 20, drift: 22, speed: 0.74, phase: 1.4, eyes: true, smallEyes: true },
+  { tone: 0, radius: 20, x: 0.34, y: 0.20, lean: 16, drift: 24, speed: 0.90, phase: 3.5, eyes: false },
+  { tone: 2, radius: 22, x: 0.66, y: 0.80, lean: 16, drift: 24, speed: 0.86, phase: 5.1, eyes: false },
 ];
 
 export function CursorOrganisms({
   creatures = DEFAULT_CREATURES,
-  blend = 46,
-  wobble = 1.4,
-  contour = 0.55,
+  blend = 44,
+  wobble = 1.35,
+  contour = 0,
   followStrength = 1,
   className,
   style,
@@ -32,18 +28,20 @@ export function CursorOrganisms({
   const hostRef = React.useRef(null);
   const membraneRef = React.useRef(null);
   const eyeRefs = React.useRef([]);
-  const pointerRef = React.useRef({ x: 0, y: 0, active: false, pulse: 0 });
+  const pointerClientRef = React.useRef({ clientX: 0, clientY: 0, seen: false, pulse: 0 });
   const sizeRef = React.useRef({ width: 0, height: 0 });
   const bodiesRef = React.useRef(null);
   const { enabled, inView } = useMotionVisibility(hostRef);
 
   const ensureBodies = React.useCallback(
     (width, height) => {
-      const k = Math.max(0.65, Math.min(1.25, width / 1100));
+      const k = Math.max(0.66, Math.min(1.2, width / 1140));
       if (!bodiesRef.current || bodiesRef.current.length !== creatures.length) {
         bodiesRef.current = creatures.map((c) => ({
           x: c.x * width,
           y: c.y * height,
+          prevX: c.x * width,
+          prevY: c.y * height,
           vx: 0,
           vy: 0,
           r: c.radius * k,
@@ -67,25 +65,17 @@ export function CursorOrganisms({
     [ensureBodies]
   );
 
-  // Track pointer globally across window so organisms react smoothly even over interactive buttons/cards
   React.useEffect(() => {
     const onMove = (e) => {
-      const el = hostRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const inside =
-        e.clientX >= rect.left - 120 &&
-        e.clientX <= rect.right + 120 &&
-        e.clientY >= rect.top - 120 &&
-        e.clientY <= rect.bottom + 120;
-      pointerRef.current.x = e.clientX - rect.left;
-      pointerRef.current.y = e.clientY - rect.top;
-      pointerRef.current.active = inside;
+      pointerClientRef.current.clientX = e.clientX;
+      pointerClientRef.current.clientY = e.clientY;
+      pointerClientRef.current.seen = true;
     };
-    const onDown = () => {
-      if (pointerRef.current.active) {
-        pointerRef.current.pulse = 1;
-      }
+    const onDown = (e) => {
+      pointerClientRef.current.clientX = e.clientX;
+      pointerClientRef.current.clientY = e.clientY;
+      pointerClientRef.current.seen = true;
+      pointerClientRef.current.pulse = 1;
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
@@ -106,13 +96,19 @@ export function CursorOrganisms({
 
       const { width, height } = sizeRef.current;
       const m = membraneRef.current;
-      if (width > 10 && height > 10 && m) {
+      const host = hostRef.current;
+      if (width > 10 && height > 10 && m && host) {
         ensureBodies(width, height);
         const bodies = bodiesRef.current;
-        const p = pointerRef.current;
+        const pc = pointerClientRef.current;
+        const rect = host.getBoundingClientRect();
         const active = enabled && inView;
         if (active) elapsed += dt;
-        p.pulse = Math.max(0, p.pulse - dt * 2.8);
+        pc.pulse = Math.max(0, pc.pulse - dt * 2.5);
+
+        const px = pc.clientX - rect.left;
+        const py = pc.clientY - rect.top;
+        const pointerInside = pc.seen && px >= -120 && px <= width + 120 && py >= -120 && py <= height + 120;
 
         const cells = [];
         for (let i = 0; i < bodies.length; i++) {
@@ -120,74 +116,65 @@ export function CursorOrganisms({
           const sp = b.spec;
           const homeX = sp.x * width;
           const homeY = sp.y * height;
-          const driftX = Math.cos(elapsed * 0.45 * sp.speed + sp.phase) * 28;
-          const driftY = Math.sin(elapsed * 0.52 * sp.speed + sp.phase * 1.3) * 22;
+
+          // Calm, fluid figure-8 wander around each creature's home anchor
+          const driftAmp = sp.drift ?? 24;
+          const spd = sp.speed ?? 0.7;
+          const driftX =
+            Math.cos(elapsed * 0.58 * spd + sp.phase) * driftAmp +
+            Math.sin(elapsed * 0.31 * spd + sp.phase * 1.7) * (driftAmp * 0.45);
+          const driftY =
+            Math.sin(elapsed * 0.52 * spd + sp.phase * 1.2) * (driftAmp * 0.85) +
+            Math.cos(elapsed * 0.27 * spd + sp.phase) * (driftAmp * 0.35);
 
           let targetX = homeX + driftX;
           let targetY = homeY + driftY;
 
-          if (p.active && active) {
-            const dx = p.x - homeX;
-            const dy = p.y - homeY;
+          // Polite local lean: gently inclines toward the pointer when it passes within ~240px
+          if (pointerInside && active) {
+            const dx = px - targetX;
+            const dy = py - targetY;
             const dist = Math.hypot(dx, dy) || 1;
-            const reach = Math.max(width, height) * 0.55;
-            const factor = Math.max(0, 1 - dist / reach) * sp.follow * followStrength;
-            // Smooth orbit offset around cursor so creatures swarm playfully instead of colliding on 1px
-            const angle = elapsed * 0.9 * sp.speed + sp.phase;
-            const offsetX = Math.cos(angle) * sp.orbit;
-            const offsetY = Math.sin(angle) * sp.orbit;
-            targetX = homeX + driftX + (p.x + offsetX - homeX) * factor;
-            targetY = homeY + driftY + (p.y + offsetY - homeY) * factor;
+            const radius = 240;
+            if (dist < radius) {
+              const t = 1 - dist / radius;
+              const smooth = t * t * (3 - 2 * t);
+              const maxLean = (sp.lean ?? 22) * followStrength;
+              targetX += (dx / dist) * smooth * maxLean;
+              targetY += (dy / dist) * smooth * maxLean;
+            }
 
-            if (p.pulse > 0.05) {
-              const pdx = b.x - p.x;
-              const pdy = b.y - p.y;
-              const pd = Math.hypot(pdx, pdy) || 1;
-              if (pd < 240) {
-                const kick = ((240 - pd) / 240) * 140 * p.pulse;
-                targetX += (pdx / pd) * kick;
-                targetY += (pdy / pd) * kick;
-              }
+            if (pc.pulse > 0.04 && dist < 210) {
+              const kick = ((210 - dist) / 210) * 26 * pc.pulse;
+              targetX -= (dx / dist) * kick;
+              targetY -= (dy / dist) * kick;
             }
           }
 
-          // Clamp away from hard container edges so strokes & contour lines remain crisp
-          const margin = b.r + 14;
+          const margin = b.r + 12;
           targetX = Math.min(width - margin, Math.max(margin, targetX));
           targetY = Math.min(height - margin, Math.max(margin, targetY));
 
           if (active) {
-            const spring = 5.2 * dt;
-            const damping = Math.exp(-3.6 * dt);
-            b.vx = (b.vx + (targetX - b.x) * spring * 12) * damping;
-            b.vy = (b.vy + (targetY - b.y) * spring * 12) * damping;
-            b.x += b.vx * dt;
-            b.y += b.vy * dt;
+            // Silky exponential lerp — zero jitter or overshoot
+            const ease = 1 - Math.exp(-3.4 * dt);
+            b.prevX = b.x;
+            b.prevY = b.y;
+            b.x += (targetX - b.x) * ease;
+            b.y += (targetY - b.y) * ease;
+            b.vx = (b.x - b.prevX) / dt;
+            b.vy = (b.y - b.prevY) / dt;
           } else {
             b.x = homeX;
             b.y = homeY;
-          }
-
-          // Soft inter-organism spacing so eyes don't stack on top of each other
-          for (let j = i + 1; j < bodies.length; j++) {
-            const other = bodies[j];
-            const ox = b.x - other.x;
-            const oy = b.y - other.y;
-            const d = Math.hypot(ox, oy) || 1;
-            const minD = (b.r + other.r) * 0.92;
-            if (d < minD) {
-              const push = ((minD - d) / minD) * 0.45;
-              b.x += (ox / d) * push * 18;
-              b.y += (oy / d) * push * 18;
-              other.x -= (ox / d) * push * 18;
-              other.y -= (oy / d) * push * 18;
-            }
+            b.vx = 0;
+            b.vy = 0;
           }
 
           const speed = Math.hypot(b.vx, b.vy);
-          const stretch = Math.min(0.28, speed / 260);
-          const rot = speed > 4 ? Math.atan2(b.vy, b.vx) : 0;
-          const breath = 1 + 0.04 * Math.sin(elapsed * 1.8 + sp.phase);
+          const stretch = Math.min(0.18, speed / 340);
+          const rot = speed > 6 ? Math.atan2(b.vy, b.vx) : 0;
+          const breath = 1 + 0.04 * Math.sin(elapsed * 1.7 + sp.phase);
           const rx = b.r * (1 + stretch) * breath;
           const ry = b.r * (1 - stretch * 0.45) * breath;
 
@@ -204,14 +191,14 @@ export function CursorOrganisms({
 
           const eyeEl = eyeRefs.current[i];
           if (eyeEl && sp.eyes) {
-            const lookTargetX = p.active ? p.x : width * 0.5;
-            const lookTargetY = p.active ? p.y : height * 0.5;
+            const lookTargetX = pointerInside ? px : width * 0.5;
+            const lookTargetY = pointerInside ? py : height * 0.45;
             const lx = lookTargetX - b.x;
             const ly = lookTargetY - b.y;
             const ld = Math.hypot(lx, ly) || 1;
-            const gaze = Math.min(1, ld / 160) * 5.5;
+            const gaze = Math.min(1, ld / 170) * 5.2;
             const ex = b.x + (lx / ld) * gaze;
-            const ey = b.y + (ly / ld) * gaze - 2;
+            const ey = b.y + (ly / ld) * gaze - 1.5;
             eyeEl.style.transform = `translate3d(${ex.toFixed(1)}px, ${ey.toFixed(1)}px, 0)`;
             eyeEl.style.opacity = '1';
           }
